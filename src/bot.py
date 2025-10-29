@@ -97,10 +97,14 @@ def save_users(users):
 def generate_question():
     """Generar pregunta usando OpenAI"""
     prompt = (
-        "Genera una sola pregunta de cultura general con un tono ligero de terror. "
-        "Incluye también la respuesta correcta clara y breve. "
-        "Formato JSON: {\"q\": \"...\", \"a\": \"...\"}. "
-        "Ejemplo: {\"q\": \"¿Qué órgano bombea la sangre por todo el cuerpo?\", \"a\": \"corazon\"}"
+        "Genera una pregunta de cultura general básica y accesible. "
+        "La pregunta debe ser educativa y apropiada para todo público. "
+        "Temas válidos: ciencias básicas, geografía, historia mundial, literatura clásica, "
+        "matemáticas básicas, deportes populares, o conocimiento general. "
+        "La respuesta debe ser una palabra o frase corta sin artículos. "
+        "Evita preguntas muy específicas o de nicho. "
+        "Formato JSON exacto: {\"q\": \"pregunta\", \"a\": \"respuesta_simple\"}. "
+        "Ejemplo: {\"q\": \"¿Cuál es la capital de España?\", \"a\": \"madrid\"}"
     )
     try:
         response = client.chat.completions.create(
@@ -226,11 +230,12 @@ async def handle_message(update: Update, context: CallbackContext):
     else:
         # Respuesta incorrecta
         reply = random.choice(MSG_INCORRECT)
+        reply += f"\n\n <b>Respuesta correcta:</b> {correct_ans}"
         users[uid]['current_q'] = None
         save_users(users)
 
         reply += "\n\nNo te rindas. Intenta otra pregunta con /biblioteca"
-        await update.message.reply_text(reply)
+        await update.message.reply_text(reply, parse_mode=constants.ParseMode.HTML)
 
 
 async def status(update: Update, context: CallbackContext):
